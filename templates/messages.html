@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ 'صندوق ورودی' if mode == 'inbox' else 'قرنطینه' }} · PhishGuard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">PhishGuard</p><h1>{{ 'صندوق ورودی' if mode == 'inbox' else 'قرنطینه' }}</h1><p>{{ 'پیام‌های ایمن و مشکوک؛ هشدارها در این فهرست مشخص شده‌اند.' if mode == 'inbox' else 'پیام‌های فیشینگ که لینک‌هایشان غیرفعال شده است.' }}</p></div>
+  <a class="button button-secondary" href="{{ url_for('dashboard') }}">بازگشت به داشبورد</a>
+</section>
+<section class="panel table-panel">
+  {% if messages %}<div class="table-scroll"><table>
+    <thead><tr><th>موضوع و فرستنده</th><th>نتیجه تشخیص</th><th>امتیاز</th><th>وضعیت</th><th>اقدامات</th></tr></thead>
+    <tbody>{% for message in messages %}<tr>
+      <td><strong>{{ message.subject or 'بدون عنوان' }}</strong><small dir="ltr">{{ message.sender }}</small>{% if message.warning %}<span class="warning-label">هشدار مشکوک</span>{% endif %}</td>
+      <td><span class="verdict-badge verdict-{{ message.verdict }}">{{ verdict_labels[message.verdict] }}</span></td>
+      <td>{{ message.risk_score }} / 100</td><td>{{ status_labels[message.status] }}</td>
+      <td class="actions-cell"><a class="table-link" href="{{ url_for('message_detail', message_id=message.id) }}">جزئیات</a>
+        {% if mode == 'quarantine' %}<form method="post" action="{{ url_for('release_message', message_id=message.id) }}"><button class="link-button" type="submit">آزادسازی</button></form>
+        {% else %}<form method="post" action="{{ url_for('quarantine_message', message_id=message.id) }}"><button class="link-button" type="submit">قرنطینه</button></form>{% endif %}
+      </td>
+    </tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p class="empty-state">{{ 'صندوق ورودی خالی است.' if mode == 'inbox' else 'قرنطینه خالی است.' }}</p>{% endif %}
+</section>
+{% endblock %}
