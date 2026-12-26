@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}PhishGuard{% endblock %} · شبیه‌ساز محلی</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">رفتن به محتوا</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('dashboard') }}" aria-label="PhishGuard داشبورد">
+        <span class="brand-mark" aria-hidden="true">PG</span>
+        <span><strong>PhishGuard</strong><small>شبیه‌ساز و دفاع محلی</small></span>
+      </a>
+      <nav class="main-nav" aria-label="ناوبری اصلی">
+        <a href="{{ url_for('dashboard') }}">داشبورد</a>
+        <a href="{{ url_for('inbox') }}">صندوق ورودی</a>
+        <a href="{{ url_for('quarantine') }}">قرنطینه</a>
+        <a href="{{ url_for('simulation_login') }}">ورود شبیه‌سازی</a>
+      </nav>
+      <span class="local-pill"><span class="status-dot"></span> فقط محلی</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>PhishGuard · پروژه آموزشی دانشگاهی</span>
+      <span>هیچ ایمیل یا SMS واقعی ارسال نمی‌شود و لینک‌های پیام قابل کلیک نیستند.</span>
+    </div>
+  </footer>
+</body>
+</html>

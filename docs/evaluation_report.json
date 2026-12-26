@@ -1,0 +1,134 @@
+{
+  "project": "PhishGuard",
+  "generated_at_utc": "2026-12-26T05:28:55.032979+00:00",
+  "dataset": {
+    "total": 600,
+    "train": 500,
+    "test": 100,
+    "by_label": {
+      "legitimate": 300,
+      "phishing": 300
+    },
+    "by_language": {
+      "en": 300,
+      "fa": 300
+    },
+    "templates": 24,
+    "scenario_groups": 18,
+    "hard_legitimate_cases": 250,
+    "urgent_legitimate_cases": 100
+  },
+  "split": {
+    "method": "grouped by group_id/template_id; no near-duplicate template in both partitions",
+    "test_size": 0.25,
+    "random_state": 42,
+    "train_groups": [
+      "en_attachment_family",
+      "en_attachment_legit_family",
+      "en_credential_family",
+      "en_otp_family",
+      "en_password_family",
+      "en_urgent_family",
+      "fa_attachment_family",
+      "fa_attachment_legit_family",
+      "fa_credential_family",
+      "fa_domain_family",
+      "fa_ip_family",
+      "fa_otp_family",
+      "fa_trusted_family",
+      "fa_urgent_family"
+    ],
+    "test_groups": [
+      "en_domain_family",
+      "en_ip_family",
+      "en_trusted_family",
+      "fa_password_family"
+    ],
+    "group_overlap": []
+  },
+  "positive_class": "phishing",
+  "suspicious_policy": "safe and suspicious are negative for the binary metrics; suspicious remains a separate UI verdict",
+  "model": "TF-IDF word + character n-grams with Logistic Regression",
+  "layers": {
+    "rules": {
+      "accuracy": 0.95,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9474,
+      "support": 100,
+      "tn": 50,
+      "fp": 0,
+      "fn": 5,
+      "tp": 45,
+      "confusion_matrix": [
+        [
+          50,
+          0
+        ],
+        [
+          5,
+          45
+        ]
+      ],
+      "verdict_counts": {
+        "phishing": 45,
+        "safe": 50,
+        "suspicious": 5
+      }
+    },
+    "ml": {
+      "accuracy": 0.98,
+      "precision": 1.0,
+      "recall": 0.96,
+      "f1": 0.9796,
+      "support": 100,
+      "tn": 50,
+      "fp": 0,
+      "fn": 2,
+      "tp": 48,
+      "confusion_matrix": [
+        [
+          50,
+          0
+        ],
+        [
+          2,
+          48
+        ]
+      ],
+      "verdict_counts": {
+        "phishing": 48,
+        "safe": 48,
+        "suspicious": 4
+      }
+    },
+    "combined": {
+      "accuracy": 0.98,
+      "precision": 1.0,
+      "recall": 0.96,
+      "f1": 0.9796,
+      "support": 100,
+      "tn": 50,
+      "fp": 0,
+      "fn": 2,
+      "tp": 48,
+      "confusion_matrix": [
+        [
+          50,
+          0
+        ],
+        [
+          2,
+          48
+        ]
+      ],
+      "verdict_counts": {
+        "phishing": 48,
+        "safe": 48,
+        "suspicious": 4
+      }
+    }
+  },
+  "disclaimer": "These results describe only this synthetic dataset and this grouped split. They do not reflect real-world phishing performance, attacker adaptation, language coverage, or deployed security effectiveness.",
+  "disclaimer_fa": "این نتایج فقط برای داده‌های مصنوعی و تقسیم‌بندی گروهی همین پروژه است و عملکرد واقعی در برابر حملات فیشینگ، تغییر روش مهاجمان یا محیط عملیاتی را نشان نمی‌دهد."
+}

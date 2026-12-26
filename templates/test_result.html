@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}نتیجه آزمایش پیام · PhishGuard{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">آزمایش متنی</p><h1>نتیجه تحلیل پیام</h1><p>متن ورودی در SQLite ذخیره نشده است؛ فقط metadata تشخیص ثبت شد.</p></div><a class="button button-secondary" href="{{ url_for('dashboard') }}#test">آزمایش پیام دیگر</a></section>
+<section class="panel result-hero">
+  <div><span class="verdict-badge verdict-{{ analysis.verdict }}">{{ verdict_labels[analysis.verdict] }}</span><h2>امتیاز خطر: {{ analysis.risk_score }} / 100</h2></div>
+  <div class="score-pair"><span>قوانین: <strong>{{ analysis.rule_score }}</strong></span><span>یادگیری ماشین: <strong>{{ analysis.ml_score }}</strong></span></div>
+</section>
+<section class="two-column">
+  <article class="panel"><h2>دلیل‌های قابل خواندن</h2><ul class="reason-list">{% for reason in analysis.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></article>
+  <article class="panel"><h2>metadata استخراج‌شده</h2><dl class="metadata-list"><div><dt>فرستنده</dt><dd dir="ltr">{{ message.sender or '—' }}</dd></div><div><dt>موضوع</dt><dd dir="auto">{{ message.subject or '—' }}</dd></div><div><dt>زبان</dt><dd>{{ 'فارسی' if message.language == 'fa' else 'انگلیسی' }}</dd></div></dl>{% if message.link_url %}<div class="inert-url"><span>لینک (غیرقابل کلیک)</span><code dir="ltr">{{ message.link_url }}</code></div>{% endif %}{% if message.attachment_name %}<p>پیوست: <strong dir="auto">{{ message.attachment_name }}</strong></p>{% endif %}</article>
+</section>
+<div class="notice notice-info">هیچ درخواستی به لینک استخراج‌شده ارسال نشده و هیچ مقدار ورود شبیه‌سازی ذخیره نشده است.</div>
+{% endblock %}

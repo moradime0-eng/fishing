@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ message.subject or 'جزئیات پیام' }} · PhishGuard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">جزئیات پیام #{{ message.id }}</p><h1>{{ message.subject or 'بدون عنوان' }}</h1><p dir="ltr">{{ message.sender }}</p></div>
+  <span class="verdict-badge verdict-{{ message.verdict }}">{{ verdict_labels[message.verdict] }}</span>
+</section>
+<div class="notice {{ 'notice-danger' if message.status == 'quarantine' else 'notice-info' }}">
+  {% if message.status == 'quarantine' %}این پیام در قرنطینه است و لینک‌های آن غیرفعال شده‌اند.{% elif message.warning %}این پیام مشکوک است؛ قبل از هر اقدام احتیاط کنید.{% else %}این پیام در صندوق ورودی قرار دارد.{% endif %}
+  {% if message.released %} پیام قبلاً توسط کاربر آزادسازی شده است.{% endif %}
+</div>
+<section class="two-column message-layout">
+  <article class="panel">
+    <h2>محتوای شبیه‌سازی‌شده</h2>
+    <dl class="metadata-list">
+      <div><dt>زبان</dt><dd>{{ 'فارسی' if message.language == 'fa' else 'انگلیسی' }}</dd></div>
+      <div><dt>برچسب داده مصنوعی</dt><dd>{{ 'فیشینگ' if message.label == 'phishing' else ('مشروع' if message.label == 'legitimate' else 'نامشخص') }}</dd></div>
+      <div><dt>قالب</dt><dd dir="ltr">{{ message.template_id or '—' }}</dd></div>
+      <div><dt>وضعیت</dt><dd>{{ status_labels[message.status] }}</dd></div>
+    </dl>
+    <div class="message-body" dir="auto">{{ message.body }}</div>
+    {% if message.attachment_name %}<div class="attachment"><span>پیوست (صرفاً نام):</span><strong dir="auto">{{ message.attachment_name }}</strong></div>{% endif %}
+    {% if message.link_url %}<div class="inert-url"><span>لینک پیام</span><code dir="ltr">{{ message.link_url }}</code><small>{% if not message.link_enabled %}لینک غیرفعال و غیرقابل کلیک است.{% else %}به دلیل قوانین ایمنی شبیه‌ساز، همیشه غیرقابل کلیک است.{% endif %}</small></div>{% endif %}
+  </article>
+  <article class="panel analysis-panel">
+    <p class="eyebrow">نتیجه تحلیل</p><h2>چرا این نتیجه تشخیص انتخاب شد؟</h2>
+    <div class="big-score score-{{ message.verdict }}">{{ message.risk_score }}<small>/ 100</small></div>
+    <ul class="reason-list">{% for reason in message.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    <div class="button-row">
+      {% if message.status == 'quarantine' %}<form method="post" action="{{ url_for('release_message', message_id=message.id) }}"><button class="button button-primary" type="submit">آزادسازی به‌عنوان false positive</button></form>{% else %}<form method="post" action="{{ url_for('quarantine_message', message_id=message.id) }}"><button class="button button-danger" type="submit">انتقال به قرنطینه</button></form>{% endif %}
+      <a class="button button-secondary" href="{{ url_for('simulation_login', message_id=message.id) }}">باز کردن ورود شبیه‌سازی</a>
+    </div>
+    <p class="fine-print">آزادسازی پیام، مسدودی دامنه را به‌طور خودکار حذف نمی‌کند؛ می‌توانید آن را جداگانه مدیریت کنید.</p>
+  </article>
+</section>
+<section class="panel host-panel">
+  <h2>میزبان‌های استخراج‌شده (بدون فراخوانی)</h2>
+  <p>این مقادیر فقط متن هستند. برای مسدودسازی دستی، از دامنه‌های رزرو شده استفاده کنید.</p>
+  <div class="host-list">{% for host in hosts %}<div class="host-chip"><code dir="ltr">{{ host }}</code><form method="post" action="{{ url_for('block_domain') }}"><input type="hidden" name="domain" value="{{ host }}"><button class="link-button" type="submit">مسدود کردن</button></form></div>{% else %}<span>میزبان خاصی استخراج نشد.</span>{% endfor %}</div>
+</section>
+{% endblock %}
