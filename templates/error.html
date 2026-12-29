@@ -1,3 +1,13 @@
 {% extends "base.html" %}
 {% block title %}خطا {{ code }} · PhishGuard{% endblock %}
-{% block content %}<section class="panel error-panel"><p class="eyebrow">خطای {{ code }}</p><h1>{{ message }}</h1><p>می‌توانید به داشبورد برگردید و دوباره تلاش کنید.</p><a class="button button-primary" href="{{ url_for('dashboard') }}">داشبورد</a></section>{% endblock %}
+{% block content %}
+<section class="panel error-panel">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ message }}</h1>
+  <p>نگران نباشید؛ این فقط یک خطای نمایشی در برنامهٔ محلی است و هیچ داده‌ای از بین نرفته است.</p>
+  <div class="button-row" style="justify-content:center">
+    <a class="button button-primary" href="{{ url_for('dashboard') }}">بازگشت به داشبورد</a>
+    <a class="button button-secondary" href="{{ url_for('guide') }}">راهنمای ارائه</a>
+  </div>
+</section>
+{% endblock %}

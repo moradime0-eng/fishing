@@ -191,6 +191,12 @@ def create_app(test_config: dict | None = None) -> Flask:
             **context_values(),
         )
 
+    @app.get("/guide")
+    def guide():
+        """Presenter-friendly 5-minute walkthrough page (static content)."""
+
+        return render_template("guide.html", **context_values())
+
     @app.post("/launch")
     def launch_attack():
         language = request.form.get("language", "").strip() or None

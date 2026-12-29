@@ -2,24 +2,77 @@
 {% block title %}صفحه ورود شبیه‌سازی · PhishGuard{% endblock %}
 {% block content %}
 <section class="simulation-shell">
+
   <div class="simulation-card">
-    <div class="simulation-brand"><span class="brand-mark" aria-hidden="true">PG</span><div><strong>پورتال دانشگاه خیالی</strong><small>نمونه خیالی برای آموزش امنیت</small></div></div>
-    <div class="notice notice-danger simulation-warning"><strong>این یک صفحه ورود شبیه‌سازی است.</strong><br>هیچ اطلاعات واقعی وارد نکنید. این صفحه مقادیر واردشده را ذخیره، ثبت یا ارسال نمی‌کند و فقط یک رویداد submit خالی ثبت می‌کند.</div>
-    {% if message %}<p class="simulation-context">پیام مرتبط: <strong dir="auto">{{ message.subject }}</strong></p>{% endif %}
-    <h1>ورود به حساب (شبیه‌سازی)</h1>
-    <p class="muted">برای نمایش ایمن، این کنترل یک فرم HTML واقعی نیست؛ هیچ فیلدی نام یا action ندارد.</p>
-    <div class="simulation-form" role="group" aria-label="فیلدهای نمایشی شبیه‌سازی">
-      <label>نام کاربری نمایشی<input type="text" autocomplete="off" spellcheck="false" placeholder="فقط برای نمایش"></label>
-      <label>رمز نمایشی<input type="password" autocomplete="new-password" placeholder="فقط برای نمایش"></label>
+    <div class="sim-ribbon">
+      <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2.8 19.5h18.4L12 4z"/><path d="M12 10v4M12 16.8v.4"/></svg>
+      این صفحه «شبیه‌سازی» است — وب‌سایت واقعی نیست
     </div>
-    {# Inputs are deliberately outside this form.  The form contains only its
-       submit button, so even a native no-JavaScript POST has an empty body. #}
-    <form method="post" action="{{ submit_endpoint }}" class="simulation-submit-form" data-simulation-form>
-      <button class="button button-primary" type="submit">ثبت submit شبیه‌سازی</button>
-    </form>
-    <p id="simulation-status" class="simulation-status" role="status" aria-live="polite"></p>
-    <p class="fine-print">دکمه فقط یک POST خالی به همان میزبان محلی می‌فرستد و هیچ مقداری از فیلدها نمی‌خواند یا ارسال نمی‌کند.</p>
+    <div class="fake-browser-bar" aria-hidden="true">
+      <span class="fake-dots"><i></i><i></i><i></i></span>
+      <span class="fake-url">university.example/simulation-login</span>
+      <span style="font-size:.68rem;color:var(--muted)">نمای ساختگی</span>
+    </div>
+
+    <div class="simulation-body">
+      <div class="simulation-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 4.5L3 9l9 4.5 9-4.5-9-4.5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M21 9v5"/></svg>
+        </span>
+        <div>
+          <strong>پورتال دانشگاه خیالی</strong>
+          <small>صحنهٔ آموزشی برای دیدن ظاهر یک صفحهٔ ورود جعلی</small>
+        </div>
+      </div>
+
+      <div class="notice notice-danger" style="margin-bottom:6px">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2.8 19.5h18.4L12 4z"/><path d="M12 10v4M12 16.8v.4"/></svg>
+        <span><strong>رمز واقعی وارد نکنید.</strong>
+        این صفحه نمایشی است؛ هرچه در آن تایپ کنید بیرون از فرم می‌ماند، خوانده نمی‌شود و جایی ذخیره یا ارسال نمی‌گردد.</span>
+      </div>
+
+      {% if message %}
+        <p class="simulation-context">این صفحه در ادامهٔ پیام «<strong dir="auto">{{ message.subject }}</strong>» باز شده است — یعنی اگر کاربر روی لینک آن پیام کلیک می‌کرد، به چنین صفحه‌ای می‌رسید.</p>
+      {% endif %}
+
+      <h1>ورود به حساب (شبیه‌سازی)</h1>
+      <p class="muted" style="margin-bottom:0">برای نمایش ایمن، کادرهای زیر عمداً بیرون از فرم قرار گرفته‌اند و هیچ نامی ندارند؛ پس هیچ مقداری از آن‌ها ارسال نمی‌شود.</p>
+
+      {# SECURITY: the two demo inputs below are deliberately OUTSIDE the form
+         and have no name attribute. The form contains only its submit button,
+         so even a no-JavaScript POST has an empty body. Do not move them. #}
+      <div class="simulation-form" role="group" aria-label="فیلدهای نمایشی شبیه‌سازی">
+        <label>نام کاربری نمایشی
+          <input type="text" autocomplete="off" spellcheck="false" placeholder="فقط برای نمایش — چیزی ذخیره نمی‌شود">
+          <span class="field-hint">این کادر بیرون از فرم است و نام ندارد؛ مقدارش هرگز خوانده یا فرستاده نمی‌شود.</span>
+        </label>
+        <label>رمز نمایشی
+          <input type="password" autocomplete="new-password" placeholder="فقط برای نمایش — چیزی ذخیره نمی‌شود">
+          <span class="field-hint">حتی اگر تایپ کنید، سرور آن را نمی‌بیند.</span>
+        </label>
+      </div>
+
+      <form method="post" action="{{ submit_endpoint }}" data-simulation-form>
+        <button class="button button-primary" type="submit" style="width:100%">
+          ثبت رویداد «دکمه زده شد» (بدون ارسال هیچ مقدار)
+        </button>
+      </form>
+      <p id="simulation-status" class="simulation-status" role="status" aria-live="polite"></p>
+      <p class="fine-print">دکمه فقط یک درخواست خالی (POST) به همین سرور محلی می‌فرستد و سرور فقط یک شمارندهٔ رویداد ثبت می‌کند؛ نه متن کادرها را می‌خواند و نه ذخیره می‌کند.</p>
+    </div>
   </div>
-  <aside class="panel simulation-side"><h2>چرا این صفحه امن است؟</h2><ul class="reason-list"><li>هیچ action یا method فرم واقعی وجود ندارد.</li><li>فیلدها name ندارند و JavaScript مقادیرشان را نمی‌خواند.</li><li>سرور فقط یک رکورد رویداد بدون credential ذخیره می‌کند.</li><li>هیچ URL پیام فراخوانی نمی‌شود.</li></ul><a class="text-link" href="{{ url_for('dashboard') }}">← بازگشت به داشبورد</a></aside>
+
+  <aside class="panel">
+    <h2>چرا این صفحه حتی با تایپ کردن هم بی‌خطر است؟</h2>
+    <p class="muted" style="font-size:.84rem;margin-bottom:0">چهار قفل ایمنی، به ترتیب:</p>
+    <ol class="safeguard-list">
+      <li><strong>کادرها بیرون از فرم‌اند</strong> و نام (name) ندارند؛ مرورگر اصلاً نمی‌داند آن‌ها را کجا بفرستد.</li>
+      <li><strong>جاوااسکریپت آن‌ها را نمی‌خواند</strong>؛ کد صفحه فقط به دکمه گوش می‌دهد و هیچ‌وقت سراغ مقدار کادرها نمی‌رود.</li>
+      <li><strong>سرور بدنهٔ درخواست را نمی‌خواند</strong> و فقط یک رکورد «رویداد رخ داد» بدون هیچ مقداری ذخیره می‌کند.</li>
+      <li><strong>هیچ لینکی از پیام‌ها باز نمی‌شود</strong>؛ رسیدن به این صفحه هم فقط از طریق دکمه‌های همین برنامه است.</li>
+    </ol>
+    <p class="muted" style="font-size:.84rem">نکتهٔ ارائه: در صفحهٔ واقعی فیشینگ، همین کادرها داخل فرم‌اند و اطلاعات به سرور مهاجم می‌رود. این‌جا دقیقاً برعکس طراحی شده تا دانشجو تفاوت را ببیند.</p>
+    <a class="text-link" href="{{ url_for('dashboard') }}">← بازگشت به داشبورد</a>
+  </aside>
 </section>
 {% endblock %}

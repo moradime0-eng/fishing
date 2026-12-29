@@ -27,6 +27,14 @@ def test_dashboard_is_persian_rtl_and_local(app):
     assert "https://" not in html
 
 
+def test_guide_page_is_available_and_local(app):
+    response = app.test_client().get("/guide")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "راهنمای ارائه" in html
+    assert "https://" not in html
+
+
 def test_launch_and_pasted_test_routes(app):
     client = app.test_client()
     launched = client.post("/launch", data={"language": "en"}, follow_redirects=True)
