@@ -1,14 +1,111 @@
 {% extends "base.html" %}
 {% block title %}نتیجه آزمایش پیام · PhishGuard{% endblock %}
 {% block content %}
-<section class="page-heading"><div><p class="eyebrow">آزمایش متنی</p><h1>نتیجه تحلیل پیام</h1><p>متن ورودی در SQLite ذخیره نشده است؛ فقط metadata تشخیص ثبت شد.</p></div><a class="button button-secondary" href="{{ url_for('dashboard') }}#test">آزمایش پیام دیگر</a></section>
-<section class="panel result-hero">
-  <div><span class="verdict-badge verdict-{{ analysis.verdict }}">{{ verdict_labels[analysis.verdict] }}</span><h2>امتیاز خطر: {{ analysis.risk_score }} / 100</h2></div>
-  <div class="score-pair"><span>قوانین: <strong>{{ analysis.rule_score }}</strong></span><span>یادگیری ماشین: <strong>{{ analysis.ml_score }}</strong></span></div>
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">آزمایش متنی</p>
+    <h1 style="margin-bottom:4px">نتیجهٔ تحلیل پیام شما</h1>
+    <p>متن پیام‌تان در پایگاه داده ذخیره نشد؛ فقط نتیجهٔ تحلیل (امتیاز و برچسب) ثبت شده است.</p>
+  </div>
+  <a class="button button-secondary" href="{{ url_for('dashboard') }}#test">
+    آزمایش یک پیام دیگر
+  </a>
 </section>
+
+{# نتیجه در یک جمله #}
+<section class="verdict-banner banner-{{ analysis.verdict }}" aria-label="خلاصهٔ نتیجه">
+  <span class="banner-icon" aria-hidden="true">
+    {% if analysis.verdict == 'phishing' %}
+      <svg viewBox="0 0 24 24"><path d="M12 4L2.8 19.5h18.4L12 4z"/><path d="M12 10v4M12 16.8v.4"/></svg>
+    {% elif analysis.verdict == 'suspicious' %}
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.8-3.8M11 8.5v3M11 13.8v.3"/></svg>
+    {% else %}
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 2.6V11c0 4.6-3 7.8-7 9.4C8 18.8 5 15.6 5 11V5.6L12 3z"/><path d="M9 11.8l2.1 2.1 4-4.2"/></svg>
+    {% endif %}
+  </span>
+  <div>
+    <h2>
+      {% if analysis.verdict == 'phishing' %}این متن شبیه فیشینگ است
+      {% elif analysis.verdict == 'suspicious' %}این متن مشکوک است
+      {% else %}این متن امن به نظر می‌رسد{% endif %}
+    </h2>
+    <p>
+      {% if analysis.verdict == 'phishing' %}اگر چنین ایمیلی واقعاً می‌رسید، سیستم آن را قرنطینه و لینکش را غیرفعال می‌کرد.
+      {% elif analysis.verdict == 'suspicious' %}اگر چنین ایمیلی واقعاً می‌رسید، با هشدار در صندوق ورودی می‌ماند و لینکش غیرفعال می‌شد.
+      {% else %}اگر چنین ایمیلی واقعاً می‌رسید، بدون هشدار وارد صندوق ورودی می‌شد.{% endif %}
+    </p>
+  </div>
+  <div class="banner-side">
+    <div class="big-score" style="margin:0">
+      <span class="num score-{{ analysis.verdict }}">{{ analysis.risk_score }}</span><small>/ ۱۰۰</small>
+    </div>
+    <small>امتیاز خطر</small>
+  </div>
+</section>
+
+{# دو لایه چطور امتیاز دادند؟ #}
+<h2 style="margin-bottom:14px">دو لایهٔ سیستم، هر کدام چه گفتند؟</h2>
+<section class="score-breakdown">
+  <article class="panel layer-card layer-rules">
+    <div class="layer-head">
+      <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.8" cy="6" r="1.1"/><circle cx="3.8" cy="12" r="1.1"/><circle cx="3.8" cy="18" r="1.1"/></svg></span>
+      <h3>لایهٔ قوانین (Rules)</h3>
+    </div>
+    <p>نشانه‌های مشخص و قابل‌توضیح را می‌شمارد: ناهماهنگی دامنهٔ فرستنده با لینک، درخواست رمز یا کد یک‌بار مصرف، فوریت، پیوست خطرناک و…</p>
+    <div class="meter-row"><strong>{{ analysis.rule_score }}</strong><span>امتیاز قوانین از ۱۰۰</span></div>
+    <div class="meter" role="img" aria-label="امتیاز قوانین {{ analysis.rule_score }} از ۱۰۰"><div class="meter-fill meter-rules" style="width: {{ analysis.rule_score }}%"></div></div>
+  </article>
+  <article class="panel layer-card layer-ml">
+    <div class="layer-head">
+      <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3L12 3z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg></span>
+      <h3>لایهٔ یادگیری ماشین (ML)</h3>
+    </div>
+    <p>مدلی که روی پیام‌های مصنوعی آموزشی یاد گرفته متن‌های شبیه فیشینگ را بشناسد؛ شباهت این متن به نمونه‌های فیشینگ را امتیاز می‌دهد.</p>
+    <div class="meter-row"><strong>{{ analysis.ml_score }}</strong><span>امتیاز مدل از ۱۰۰</span></div>
+    <div class="meter" role="img" aria-label="امتیاز یادگیری ماشین {{ analysis.ml_score }} از ۱۰۰"><div class="meter-fill meter-ml" style="width: {{ analysis.ml_score }}%"></div></div>
+  </article>
+</section>
+<div class="formula-note">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3L12 3z"/></svg>
+  <span><strong>امتیاز نهایی</strong> ترکیب وزنی دو لایه است (۴۵٪ قوانین + ۵۵٪ مدل)؛ اما اگر قوانین نشانهٔ قویِ فیشینگ پیدا کنند، امتیاز حداقل ۷۰ می‌شود تا پیام خطرناک از دست نرود. مرزها: زیر ۳۰ امن، ۳۰ تا ۶۴ مشکوک، ۶۵ به بالا فیشینگ.</span>
+</div>
+
 <section class="two-column">
-  <article class="panel"><h2>دلیل‌های قابل خواندن</h2><ul class="reason-list">{% for reason in analysis.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></article>
-  <article class="panel"><h2>metadata استخراج‌شده</h2><dl class="metadata-list"><div><dt>فرستنده</dt><dd dir="ltr">{{ message.sender or '—' }}</dd></div><div><dt>موضوع</dt><dd dir="auto">{{ message.subject or '—' }}</dd></div><div><dt>زبان</dt><dd>{{ 'فارسی' if message.language == 'fa' else 'انگلیسی' }}</dd></div></dl>{% if message.link_url %}<div class="inert-url"><span>لینک (غیرقابل کلیک)</span><code dir="ltr">{{ message.link_url }}</code></div>{% endif %}{% if message.attachment_name %}<p>پیوست: <strong dir="auto">{{ message.attachment_name }}</strong></p>{% endif %}</article>
+  <article class="panel">
+    <h2>دلیل‌های این نتیجه</h2>
+    <ol class="reason-list">
+      {% for reason in analysis.reasons %}<li>{{ reason }}</li>{% endfor %}
+    </ol>
+  </article>
+  <article class="panel">
+    <h2>از پیام چه چیزهایی خوانده شد؟</h2>
+    <dl class="metadata-list">
+      <div><dt>فرستنده</dt><dd dir="ltr">{{ message.sender or '—' }}</dd></div>
+      <div><dt>موضوع</dt><dd dir="auto">{{ message.subject or '—' }}</dd></div>
+      <div><dt>زبان تشخیص‌داده‌شده</dt><dd>{{ 'فارسی' if message.language == 'fa' else 'انگلیسی' }}</dd></div>
+    </dl>
+    {% if message.link_url %}
+      <div class="inert-url">
+        <span class="inert-title">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+          لینک استخراج‌شده — فقط متن، غیرقابل کلیک
+        </span>
+        <code dir="ltr">{{ message.link_url }}</code>
+        <small>سیستم این لینک را باز نمی‌کند؛ فقط دامنه‌اش را با دامنهٔ فرستنده مقایسه می‌کند.</small>
+      </div>
+    {% endif %}
+    {% if message.attachment_name %}
+      <div class="attachment"><span>پیوست (فقط نام نمایشی):</span><strong dir="auto">{{ message.attachment_name }}</strong></div>
+    {% endif %}
+  </article>
 </section>
-<div class="notice notice-info">هیچ درخواستی به لینک استخراج‌شده ارسال نشده و هیچ مقدار ورود شبیه‌سازی ذخیره نشده است.</div>
+
+<div class="notice notice-info">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/></svg>
+  <span>حریم خصوصی این آزمایش: متن پیام شما ذخیره نشد، هیچ درخواستی به لینک استخراج‌شده ارسال نشد و هیچ مقدار ورودی‌ای از صفحهٔ ورود شبیه‌سازی ذخیره نشده است.</span>
+</div>
+<div class="button-row">
+  <a class="button button-primary" href="{{ url_for('dashboard') }}#test">آزمایش یک متن دیگر</a>
+  <a class="button button-secondary" href="{{ url_for('dashboard') }}#launch">ساخت یک پیام شبیه‌سازی</a>
+</div>
 {% endblock %}

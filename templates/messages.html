@@ -2,21 +2,67 @@
 {% block title %}{{ 'صندوق ورودی' if mode == 'inbox' else 'قرنطینه' }} · PhishGuard{% endblock %}
 {% block content %}
 <section class="page-heading">
-  <div><p class="eyebrow">PhishGuard</p><h1>{{ 'صندوق ورودی' if mode == 'inbox' else 'قرنطینه' }}</h1><p>{{ 'پیام‌های ایمن و مشکوک؛ هشدارها در این فهرست مشخص شده‌اند.' if mode == 'inbox' else 'پیام‌های فیشینگ که لینک‌هایشان غیرفعال شده است.' }}</p></div>
-  <a class="button button-secondary" href="{{ url_for('dashboard') }}">بازگشت به داشبورد</a>
+  <div>
+    <p class="eyebrow">PhishGuard</p>
+    <h1>{{ 'صندوق ورودی' if mode == 'inbox' else 'قرنطینه' }} <span class="count-pill">{{ messages|length }} پیام</span></h1>
+    <p>{{ 'پیام‌های امن و مشکوک که تحویل داده شده‌اند؛ پیام‌های مشکوک با برچسب «هشدار مشکوک» مشخص‌اند.' if mode == 'inbox' else 'پیام‌های فیشینگی که سیستم متوقف کرده است؛ لینک‌هایشان غیرفعال‌اند و باز نمی‌شوند.' }}</p>
+  </div>
+  <a class="button button-secondary" href="{{ url_for('dashboard') }}">
+    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M10.5 6L4.5 12l6 6"/></svg>
+    بازگشت به داشبورد
+  </a>
 </section>
+
+<div class="notice notice-info">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.4"/></svg>
+  <span>{% if mode == 'inbox' %}
+    «صندوق ورودی» یعنی پیام به کاربر تحویل داده شده است. پیام مشکوک هم اینجاست، ولی با <strong>هشدار</strong> و لینک غیرفعال.
+  {% else %}
+    «قرنطینه» یعنی پیام آن‌قدر خطرناک بوده که تحویل داده نمی‌شود. می‌توانید هر پیام را باز کنید، جزئیاتش را ببینید یا اگر اشتباه تشخیص داده شده آن را آزاد کنید.
+  {% endif %}</span>
+</div>
+
 <section class="panel table-panel">
-  {% if messages %}<div class="table-scroll"><table>
-    <thead><tr><th>موضوع و فرستنده</th><th>نتیجه تشخیص</th><th>امتیاز</th><th>وضعیت</th><th>اقدامات</th></tr></thead>
+  {% if messages %}
+  <div class="table-scroll"><table>
+    <thead><tr><th>موضوع و فرستنده</th><th>نتیجهٔ تشخیص</th><th>امتیاز خطر</th><th>وضعیت</th><th>اقدام</th></tr></thead>
     <tbody>{% for message in messages %}<tr>
-      <td><strong>{{ message.subject or 'بدون عنوان' }}</strong><small dir="ltr">{{ message.sender }}</small>{% if message.warning %}<span class="warning-label">هشدار مشکوک</span>{% endif %}</td>
+      <td>
+        <strong>{{ message.subject or 'بدون عنوان' }}</strong>
+        <small dir="ltr">{{ message.sender }}</small>
+        {% if message.warning %}<span class="warning-label">⚠ هشدار مشکوک</span>{% endif %}
+      </td>
       <td><span class="verdict-badge verdict-{{ message.verdict }}">{{ verdict_labels[message.verdict] }}</span></td>
-      <td>{{ message.risk_score }} / 100</td><td>{{ status_labels[message.status] }}</td>
-      <td class="actions-cell"><a class="table-link" href="{{ url_for('message_detail', message_id=message.id) }}">جزئیات</a>
-        {% if mode == 'quarantine' %}<form method="post" action="{{ url_for('release_message', message_id=message.id) }}"><button class="link-button" type="submit">آزادسازی</button></form>
-        {% else %}<form method="post" action="{{ url_for('quarantine_message', message_id=message.id) }}"><button class="link-button" type="submit">قرنطینه</button></form>{% endif %}
+      <td>
+        <div class="risk-cell">
+          <span class="risk-num">{{ message.risk_score }}</span>
+          <span class="risk-mini"><span class="risk-mini-fill fill-{{ message.verdict }}" style="display:block;width: {{ message.risk_score }}%"></span></span>
+        </div>
+      </td>
+      <td><span class="status-chip">{{ status_labels[message.status] }}</span></td>
+      <td class="actions-cell">
+        <a class="btn-mini" href="{{ url_for('message_detail', message_id=message.id) }}">جزئیات پیام</a>
+        {% if mode == 'quarantine' %}
+          <form method="post" action="{{ url_for('release_message', message_id=message.id) }}" data-confirm="این پیام به صندوق ورودی برمی‌گردد. ادامه بدهیم؟"><button class="btn-mini btn-mini-danger" type="submit">آزادسازی</button></form>
+        {% else %}
+          <form method="post" action="{{ url_for('quarantine_message', message_id=message.id) }}"><button class="btn-mini" type="submit">انتقال به قرنطینه</button></form>
+        {% endif %}
       </td>
     </tr>{% endfor %}</tbody>
-  </table></div>{% else %}<p class="empty-state">{{ 'صندوق ورودی خالی است.' if mode == 'inbox' else 'قرنطینه خالی است.' }}</p>{% endif %}
+  </table></div>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">
+      {% if mode == 'inbox' %}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5L6.2 5.8A2 2 0 0 1 8.1 4.3h7.8a2 2 0 0 1 1.9 1.5L20 13.5"/><path d="M3.5 13.5h5l1.4 2.2a1.8 1.8 0 0 0 1.5.8h1.2c.6 0 1.2-.3 1.5-.8l1.4-2.2h5v5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-5z"/></svg>
+      {% else %}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.6V11c0 4.6-3 7.8-7 9.4C8 18.8 5 15.6 5 11V5.6L12 3z"/><path d="M9 11.8l2.1 2.1 4-4.2"/></svg>
+      {% endif %}
+    </span>
+    <strong>{{ 'صندوق ورودی خالی است' if mode == 'inbox' else 'قرنطینه خالی است' }}</strong>
+    <p>{{ 'با دکمهٔ ساخت پیام آزمایشی در داشبورد، یک پیام بسازید تا اینجا نمایش داده شود.' if mode == 'inbox' else 'پیام فیشینگی پیدا نشده است — یک حملهٔ شبیه‌سازی بسازید و نتیجه را اینجا ببینید.' }}</p>
+    <a class="button button-primary" href="{{ url_for('dashboard') }}#launch">رفتن به داشبورد و ساخت پیام</a>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}
